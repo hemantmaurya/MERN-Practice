@@ -11,11 +11,6 @@ services:
       - "27017:27017"
     volumes:
       - mongodb-data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   backend:
     build:
@@ -27,14 +22,11 @@ services:
       - ./backend:/app
       - /app/node_modules
     ports:
-      - "5001:5000"          # ← Changed to 5001
+      - "5001:5000"
     environment:
       - NODE_ENV=development
       - PORT=5000
       - MONGO_URI=mongodb://admin:admin123@mongodb:27017/schulnetz?authSource=admin
-    depends_on:
-      mongodb:
-        condition: service_healthy
 
   frontend:
     build:
@@ -46,11 +38,10 @@ services:
       - ./frontend:/app
       - /app/node_modules
     ports:
-      - "5173:5173"
+      - "5174:5173"
     environment:
-      - VITE_API_URL=http://localhost:5001   # ← Updated to 5001
-    depends_on:
-      - backend
+      - VITE_API_URL=http://localhost:5001
+    command: npm run dev -- --host 0.0.0.0 --port 5173
 
   mongo-express:
     image: mongo-express:latest
@@ -62,8 +53,6 @@ services:
       ME_CONFIG_MONGODB_ADMINUSERNAME: admin
       ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
       ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@mongodb:27017/
-    depends_on:
-      - mongodb
 
 volumes:
   mongodb-data:

@@ -14,6 +14,10 @@ app.get('/', (req, res) => {
   res.json({ message: 'Schulnetz MERN Backend is running! 🚀' });
 });
 
+app.get('/hemant', (req, res) => {
+  res.json({ message: "Oh Yeh its running"});
+})
+
 app.get('/api/test', (req, res) => {
   res.json({ 
     message: 'Backend API is working',
